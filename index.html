@@ -317,10 +317,10 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--porc)}
 .conf .intro{margin-top:16px;max-width:60ch;color:#2c4a42}
 .cbox{margin-top:44px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .cprev{position:sticky;top:90px;background:var(--verde2);border-radius:6px;overflow:hidden;color:var(--porc)}
-.stage{position:relative;aspect-ratio:1;display:grid;gap:3px;background:#1a2a26;grid-template-columns:1fr;grid-auto-rows:1fr}
-.stage.n2{grid-template-columns:1fr 1fr;aspect-ratio:2/1.1}
-.stage.n3,.stage.n4{grid-template-columns:1fr 1fr}
-.stage.n3 .tile.on:first-of-type{grid-row:span 2}
+.cstage{position:relative;aspect-ratio:1;display:grid;gap:3px;background:#1a2a26;grid-template-columns:1fr;grid-auto-rows:1fr}
+.cstage.n2{grid-template-columns:1fr 1fr;aspect-ratio:2/1.1}
+.cstage.n3,.cstage.n4{grid-template-columns:1fr 1fr}
+.cstage.n3 .tile.on:first-of-type{grid-row:span 2}
 .tile{position:relative;overflow:hidden;display:none}
 .tile.on{display:block}
 .tile img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -364,14 +364,14 @@ legend{font-family:var(--disp);font-size:26px;margin-bottom:12px}
   <div class="wrap">
     <span class="kick" id="cfK"></span><h2 id="cfT"></h2><p class="intro" id="cfP"></p>
     <div class="cbox">
-      <div class="cprev"><div class="stage img" id="cfStage"></div>
+      <div class="cprev"><div class="cstage img" id="cfStage"></div>
         <div class="det"><div><i class="sw2" id="cfSwF"></i><strong id="cfFi"></strong>finisaj</div><div><i class="sw2" id="cfSwH"></i><strong id="cfHa"></strong>mânere</div><div><div class="med"><span id="cfMed"></span></div>gravura pe fundul oalei</div></div>
         <div class="sum"><ul id="cfList"></ul><div class="tot"><span>Total set</span><b id="cfTot"></b></div><small id="cfNote"></small></div></div>
       <form id="cfForm">
         <fieldset><legend>1. Piesele setului</legend><div class="opts" id="cfPieces"></div></fieldset>
         <fieldset><legend>2. Finisajul</legend><div class="opts" id="cfFinish"></div></fieldset>
         <fieldset><legend>3. Culoarea mânerelor</legend><div class="opts" id="cfHandle"></div></fieldset>
-        <fieldset><legend>4. Gravura ta</legend><input class="txt" id="cfText" maxlength="22" placeholder="De exemplu: Famiglia Rossi 2027"></fieldset>
+        <fieldset><legend>4. Gravura ta</legend><input class="txt" id="cfText" maxlength="22" placeholder="Scrie un nume, de exemplu Famiglia Bianchi"></fieldset>
         <button class="btn" type="submit">Salvează configurația</button>
         <p class="msg" id="cfMsg" role="status"></p>
       </form>
@@ -572,7 +572,7 @@ const CONFIG = {
     intro: "Răspunsul direct la nevoia de personalizare: alegi piesele, finisajul, culoarea mânerelor și o gravură. Prețul se actualizează pe loc.",
     finishes: [ { id: "lucios", name: "Lucios, oglindă", add: 0, f: "contrast(1.06) saturate(1.08) brightness(1.04)", sw: "linear-gradient(135deg,#5a2a0e,#ffd9b0 40%,#c56a30 58%,#4a1f0a)", gloss: 1 }, { id: "mat", name: "Satinat, mat", add: 10, f: "saturate(.62) contrast(.86) brightness(1.02) blur(.3px)", sw: "linear-gradient(135deg,#9a5a34,#c48a64 50%,#8a4e2c)", gloss: 0 }, { id: "batut", name: "Bătut manual", add: 25, f: "contrast(1.12) saturate(1.12)", sw: "radial-gradient(circle at 35% 35%,#ffe0bf88 0 2px,transparent 3px) 0 0/8px 7px,radial-gradient(circle,#3a1806aa 0 2.5px,transparent 3.5px) 4px 3px/8px 7px,linear-gradient(135deg,#7a3814,#e6a06c 50%,#7a3814)", tex: 1, gloss: 1 } ],
     handles: [ { id: "alama", name: "Alamă", c: "#d8b46a", g: "linear-gradient(135deg,#5e3f14,#f6dc98 42%,#b3842e 60%,#5e3f14)", add: 0 }, { id: "cupru", name: "Cupru", c: "#c56a30", g: "linear-gradient(135deg,#4a1f0a,#f2b47c 42%,#c56a30 60%,#4a1f0a)", add: 0 }, { id: "negru", name: "Negru mat", c: "#1b1b1b", g: "linear-gradient(135deg,#050505,#3c3c3c 45%,#121212)", add: 12 }, { id: "verde", name: "Verde email", c: "#173d33", g: "linear-gradient(135deg,#071a15,#3d8a72 42%,#173d33 60%,#071a15)", add: 12 } ],
-    engraving: 15, setDiscount: 0.1, setMin: 3,
+    engraving: 15, setDiscount: 0.1, setMin: 3, defaultEngraving: "Famiglia Rossi",
     note: "Prețuri fictive, orientative, pentru proiect. Reducere de 10% de la 3 piese."
   },
 
@@ -882,7 +882,7 @@ function calc() {
   tot -= disc;
   $("cfList").innerHTML = rows.length ? rows.map(r => `<li><span>${esc(r[0])}</span><span>${r[1] < 0 ? "−" + eur(-r[1]) : eur(r[1])}</span></li>`).join("") : `<li><span>Nicio piesă aleasă</span><span></span></li>`;
   /* scena cu piesele alese */
-  const st = $("cfStage"); st.className = "stage img n" + Math.max(1, sel.length);
+  const st = $("cfStage"); st.className = "cstage img n" + Math.max(1, sel.length);
   $("cfEmpty").style.display = sel.length ? "none" : "grid";
   prods.forEach(p => {
     const t = $("tl-" + p.id), on = sel.includes(p);
@@ -896,8 +896,8 @@ function calc() {
   /* detaliile: finisaj, mânere, gravură */
   $("cfSwF").style.background = fi.sw; $("cfFi").textContent = fi.name;
   $("cfSwH").style.background = ha.g; $("cfHa").textContent = ha.name;
-  $("cfMed").innerHTML = `<i>${esc(C.brand.name)}</i>${txt ? esc(txt) : "numele tău aici"}`;
-  $("cfMed").style.opacity = txt ? 1 : .55;
+  $("cfMed").innerHTML = `<i>${esc(C.brand.name)} • ${new Date().getFullYear() + 1}</i>${esc(txt || K.defaultEngraving)}`;
+  $("cfMed").style.opacity = txt ? 1 : .7;
   /* totalul numără până la valoarea nouă */
   if (window.gsap) gsap.to(totO, { v: tot, duration: .7, ease: "power2.out", onUpdate: () => { $("cfTot").textContent = eur(Math.round(totO.v)); } });
   else $("cfTot").textContent = eur(tot);
