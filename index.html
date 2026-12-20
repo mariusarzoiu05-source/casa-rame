@@ -7,11 +7,11 @@
 <meta name="claude:search" content="Site premium de prezentare cu scroll animat pentru un brand italian fictiv de oale și cratițe lucrate manual. La scroll, o oală de cupru pe un soclu de marmură își ridică capacul în fața unui peisaj toscan cu chiparoși, își schimbă materialul, iar colecția trece orizontal ca într-un film. Verde închis, cupru, alamă și alb porțelan, tipografie elegantă. Seamănă cu paginile de produs Apple.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('intro');setTimeout(()=>document.documentElement.classList.remove('intro'),5000)}</script>
 <style>
 /* Paletă: verde email italian, cupru, alamă, porțelan */
-:root{color-scheme:dark;--verde:#0f2b25;--verde2:#0a1f1a;--verde3:#173d33;--rame:#d98a52;--rame2:#b45f2b;--oro:#d8b46a;--porc:#f3efe8;--mut:#a9bdb4;--disp:"Italiana",Didot,"Bodoni 72",serif;--body:"Work Sans",system-ui,sans-serif}
+:root{color-scheme:dark;--verde:#0f2b25;--verde2:#0a1f1a;--verde3:#173d33;--rame:#d98a52;--rame2:#b45f2b;--oro:#d8b46a;--porc:#f3efe8;--mut:#a9bdb4;--disp:"Bodoni Moda",Didot,"Bodoni 72",serif;--body:"Work Sans",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--verde);color:var(--porc);font:17px/1.6 var(--body);overflow-x:clip}
@@ -26,6 +26,7 @@ p{margin:0}a{color:inherit}
 </head>
 <body>
 <div class="grain"></div>
+<div class="ring" id="ring"></div><div class="cur" id="cur"></div>
 
 <!-- ============ INTRO ============ -->
 <style>
@@ -41,8 +42,21 @@ html.intro #intro{display:grid}
 
 <!-- ============ NAV ============ -->
 <style>
-nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px);background:linear-gradient(#0a1f1acc,transparent)}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--disp);font-size:26px}
+nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,4vw,40px);color:var(--porc);border-bottom:1px solid transparent;transition:background .7s ease,color .7s ease,border-color .7s ease,padding .7s ease,backdrop-filter .7s ease}
+nav.solid{background:#0a1f1ab8;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);border-bottom-color:#d8b46a26;padding-block:10px}
+nav.light{background:#f3efe8cc;color:var(--verde2);border-bottom-color:#0f2b251a}
+nav.light ul a{color:#3d5a52}nav.light ul a:hover,nav.light ul a:focus-visible{color:var(--verde2)}
+nav.copper{background:#c97a45cc;color:var(--verde2);border-bottom-color:#0a1f1a26}nav.copper ul a{color:#2a1608}nav.copper ul a.on{color:var(--porc)}
+nav ul a.on{color:var(--oro)}nav.light ul a.on{color:var(--rame2)}
+/* Cursor personalizat (doar cu mouse) */
+.cur,.ring{position:fixed;top:0;left:0;pointer-events:none;z-index:300;border-radius:50%;mix-blend-mode:difference;display:none}
+.cur{width:5px;height:5px;margin:-2.5px 0 0 -2.5px;background:#fff}
+.ring{width:24px;height:24px;margin:-12px 0 0 -12px;border:1px solid #fff;transition:width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),margin .45s cubic-bezier(.2,.8,.2,1),background .45s,opacity .3s}
+.ring.big{width:44px;height:44px;margin:-22px 0 0 -22px;background:#ffffff1a}
+.ring.down{width:16px;height:16px;margin:-8px 0 0 -8px}
+html.cc,html.cc a,html.cc button,html.cc label,html.cc input[type=checkbox],html.cc input[type=radio]{cursor:none}
+html.cc .cur,html.cc .ring{display:block}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--disp);font-size:26px;color:inherit}
 .logo svg,.logo img{width:40px;height:40px}
 nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0;font-size:15px}
 nav ul a{text-decoration:none;color:var(--mut);transition:color .3s}
@@ -72,16 +86,16 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--porc)}
 @keyframes puff{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.45}100%{transform:translateY(-160%) translateX(12%) scale(1.8);opacity:0}}
 .flick{position:absolute;inset:0;background:radial-gradient(circle at 62% 24%,#ffcf8a40,transparent 22%),radial-gradient(circle at 78% 30%,#ffcf8a30,transparent 18%);mix-blend-mode:screen;animation:flick 2.6s ease-in-out infinite alternate}
 @keyframes flick{0%{opacity:.6}40%{opacity:1}55%{opacity:.75}100%{opacity:.95}}
-.shade{position:absolute;inset:0 0 auto;height:55vh;z-index:2;background:linear-gradient(#0b0705f2,#0b070588 45%,transparent);pointer-events:none}
-.shade.b{inset:auto 0 0;height:30vh;background:linear-gradient(transparent,#0b0705cc)}
-.line h1{text-shadow:0 6px 40px #000c}
+.shade{position:absolute;inset:0 0 auto;height:40vh;z-index:2;background:linear-gradient(#0b070580,transparent);pointer-events:none}
+.shade.b{inset:auto 0 0;height:22vh;background:linear-gradient(transparent,#0b070566)}
+
 .stage{position:absolute;left:30%;top:54%;width:min(620px,48vw);transform:translate(-50%,-50%);z-index:3;opacity:0}
 .stage img{width:100%;display:block;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent 98%);mask-image:radial-gradient(closest-side,#000 62%,transparent 98%)}
 @media(max-width:760px){.stage{left:50%;top:38%;width:78vw}}
 .lines{position:absolute;inset:0;pointer-events:none;z-index:4}
 .line{position:absolute;left:0;right:0;top:12vh;text-align:center;padding:0 16px}
 .line h1{font-size:clamp(46px,8.6vw,124px)}
-.line p{color:var(--mut);margin-top:14px;font-size:18px}
+.line p{color:var(--porc);margin-top:14px;font-size:19px;text-shadow:0 1px 3px #000a}
 .line.side{left:auto;right:clamp(16px,6vw,90px);top:32vh;width:min(440px,44vw);text-align:left;padding:0}
 .line.side h2{font-size:clamp(34px,4.6vw,62px)}
 .line.side p{margin-top:18px;color:var(--porc);opacity:.88}
@@ -283,7 +297,7 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--porc)}
 .track{display:flex;gap:30px;padding:0 clamp(16px,4vw,40px);width:max-content}
 .card{width:min(380px,76vw);flex:none;background:#fff;border-radius:6px;padding:20px 22px 24px;display:flex;flex-direction:column;gap:6px;box-shadow:0 30px 60px -30px #0f2b2540}
 .card .ph{aspect-ratio:1;border-radius:3px;background:#25312f;margin-bottom:14px;overflow:hidden}
-.card .ph img{width:100%;height:100%;object-fit:cover;display:block;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 22%,#000 78%,transparent 98%);mask-image:linear-gradient(90deg,transparent 2%,#000 22%,#000 78%,transparent 98%)}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block;}
 .card h3{font-size:32px}
 .card .tag{font-size:14px;color:var(--rame2);font-weight:600}
 .card p{font-size:15px;color:#3d5a52}
@@ -297,15 +311,31 @@ nav ul a:hover,nav ul a:focus-visible{color:var(--porc)}
 
 <!-- ============ CONFIGURATOR ============ -->
 <style>
-.conf{background:var(--porc);color:var(--verde2);padding:0 0 clamp(90px,12vw,150px)}
+.conf{background:var(--porc);color:var(--verde2);padding:clamp(70px,9vw,120px) 0 clamp(90px,12vw,150px)}
 .conf .kick{color:var(--rame2)}
 .conf h2{font-size:clamp(40px,5.5vw,76px)}
 .conf .intro{margin-top:16px;max-width:60ch;color:#2c4a42}
 .cbox{margin-top:44px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
 .cprev{position:sticky;top:90px;background:var(--verde2);border-radius:6px;overflow:hidden;color:var(--porc)}
-.cprev .img{position:relative;aspect-ratio:1}
-.cprev .img img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .5s}
-.engr{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);font-family:var(--disp);font-size:clamp(18px,2.4vw,28px);color:#3a1806;opacity:.75;text-shadow:0 1px 0 #ffd6ae80,0 -1px 0 #00000060;letter-spacing:.06em;white-space:nowrap;pointer-events:none}
+.stage{position:relative;aspect-ratio:1;display:grid;gap:3px;background:#1a2a26;grid-template-columns:1fr;grid-auto-rows:1fr}
+.stage.n2{grid-template-columns:1fr 1fr;aspect-ratio:2/1.1}
+.stage.n3,.stage.n4{grid-template-columns:1fr 1fr}
+.stage.n3 .tile.on:first-of-type{grid-row:span 2}
+.tile{position:relative;overflow:hidden;display:none}
+.tile.on{display:block}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:filter .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.tile:hover img{transform:scale(1.04)}
+.tile .tex{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:0;transition:opacity .8s;background:radial-gradient(circle at 35% 35%,#ffffff55 0 1.6px,transparent 2.6px) 0 0/9px 8px,radial-gradient(circle,#00000040 0 2.4px,transparent 3.4px) 4px 4px/9px 8px}
+.tile .gloss{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff40 45%,transparent 60%);opacity:0;transition:opacity .8s;mix-blend-mode:soft-light}
+.tile b{position:absolute;left:12px;bottom:10px;font-family:var(--disp);font-weight:400;font-size:20px;color:#fff;text-shadow:0 1px 6px #000a}
+.empty{display:grid;place-items:center;color:var(--mut);font-size:15px;padding:40px;text-align:center}
+.det{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px;padding:20px 24px;border-bottom:1px solid #ffffff14;align-items:center}
+.det div{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-size:13px;color:var(--mut)}
+.det strong{font-weight:500;color:var(--porc);font-size:14px}
+.sw2{width:54px;height:54px;border-radius:50%;box-shadow:inset 0 -4px 10px #0007,0 4px 12px #0006;transition:background .6s}
+.med{width:112px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 35% 30%,#ffd9b0,#c56a30 48%,#5a2a0e 100%);box-shadow:inset 0 0 0 5px #f0b98066,inset 0 -8px 16px #0007,0 8px 22px #0007}
+.med span{font-family:var(--disp);font-size:14px;line-height:1.15;color:#4a1f08;text-shadow:0 1px 0 #ffd2a2aa,0 -1px 0 #2a0e03aa;word-break:break-word;max-width:100%}
+.med span i{display:block;font-style:normal;font-size:10px;letter-spacing:.08em;opacity:.8;margin-bottom:4px}
 .sum{padding:22px 24px}
 .sum ul{list-style:none;margin:0;padding:0;font-size:15px}
 .sum li{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ffffff14}
@@ -323,7 +353,7 @@ legend{font-family:var(--disp);font-size:26px;margin-bottom:12px}
 .opt input:checked+span{border-color:var(--rame2);background:#fbefe4;box-shadow:inset 0 0 0 1px var(--rame2)}
 .opt input:focus-visible+span{outline:2px solid var(--verde);outline-offset:2px}
 .sw{width:22px;height:22px;border-radius:50%;flex:none;border:1px solid #0003}
-.txt{width:100%;font:16px var(--body);padding:14px;border:1px solid #0f2b2530;border-radius:6px;background:#fff;min-height:48px}
+.txt{width:100%;font:16px var(--body);color:var(--verde2);padding:14px;border:1px solid #0f2b2530;border-radius:6px;background:#fff;min-height:48px}
 .txt:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 .btn{margin-top:6px;min-height:48px;padding:12px 22px;border-radius:999px;border:0;background:var(--verde);color:var(--porc);font:600 15px var(--body);cursor:pointer}
 .btn:focus-visible{outline:2px solid var(--rame2);outline-offset:2px}
@@ -334,11 +364,12 @@ legend{font-family:var(--disp);font-size:26px;margin-bottom:12px}
   <div class="wrap">
     <span class="kick" id="cfK"></span><h2 id="cfT"></h2><p class="intro" id="cfP"></p>
     <div class="cbox">
-      <div class="cprev"><div class="img"><img id="cfImg" alt="Previzualizare set"><div class="engr" id="cfEngr"></div></div>
+      <div class="cprev"><div class="stage img" id="cfStage"></div>
+        <div class="det"><div><i class="sw2" id="cfSwF"></i><strong id="cfFi"></strong>finisaj</div><div><i class="sw2" id="cfSwH"></i><strong id="cfHa"></strong>mânere</div><div><div class="med"><span id="cfMed"></span></div>gravura pe fundul oalei</div></div>
         <div class="sum"><ul id="cfList"></ul><div class="tot"><span>Total set</span><b id="cfTot"></b></div><small id="cfNote"></small></div></div>
       <form id="cfForm">
         <fieldset><legend>1. Piesele setului</legend><div class="opts" id="cfPieces"></div></fieldset>
-        <fieldset><legend>2. Finisajul cuprului</legend><div class="opts" id="cfFinish"></div></fieldset>
+        <fieldset><legend>2. Finisajul</legend><div class="opts" id="cfFinish"></div></fieldset>
         <fieldset><legend>3. Culoarea mânerelor</legend><div class="opts" id="cfHandle"></div></fieldset>
         <fieldset><legend>4. Gravura ta</legend><input class="txt" id="cfText" maxlength="22" placeholder="De exemplu: Famiglia Rossi 2027"></fieldset>
         <button class="btn" type="submit">Salvează configurația</button>
@@ -376,13 +407,18 @@ legend{font-family:var(--disp);font-size:26px;margin-bottom:12px}
 
 <!-- ============ 7. IDEEA NOASTRĂ ============ -->
 <style>
-.idea{background:var(--rame);color:var(--verde2);padding:clamp(90px,12vw,170px) 0}
+.idea{position:relative;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 85% 20%,#efa877,transparent 60%),linear-gradient(160deg,#d98a52,#b45f2b 75%,#9a4e22);color:var(--verde2);padding:clamp(90px,12vw,170px) 0}
+.idea .wrap{position:relative;z-index:1}
+.wm{position:absolute;right:-8vw;top:50%;width:min(70vw,820px);transform:translateY(-50%);opacity:.13;color:var(--verde2);pointer-events:none}
+.wm svg{width:100%;height:auto}
+.date{display:inline-flex;gap:14px;align-items:center;margin-top:28px;padding:10px 18px;border:1px solid #0a1f1a4d;border-radius:999px;font-size:15px}
+.date b{font-family:var(--disp);font-weight:400;font-size:20px}
 .idea .kick{color:var(--verde2)}
 .idea h2{font-size:clamp(46px,7vw,104px);line-height:1;max-width:14ch}
 .idea .it{font-family:var(--disp);font-size:clamp(24px,2.6vw,34px);margin-top:16px}
 .idea .intro{margin-top:22px;max-width:62ch}
 .flow{margin-top:56px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.fl2{background:#ffffff26;border-radius:4px;padding:22px}
+.fl2{background:#fff2e61f;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #fff3e840;border-radius:6px;padding:24px;box-shadow:0 20px 40px -24px #4a1f0a80}
 .fl2 b{font-family:var(--disp);font-weight:400;font-size:40px;line-height:1}
 .fl2 h3{font-size:24px;margin-top:10px}
 .fl2 p{margin-top:8px;font-size:15px}
@@ -394,8 +430,9 @@ legend{font-family:var(--disp);font-size:26px;margin-bottom:12px}
 @media(max-width:480px){.flow{grid-template-columns:1fr}}
 </style>
 <section class="idea" id="idee">
+  <div class="wm" id="wm" aria-hidden="true"></div>
   <div class="wrap">
-    <span class="kick" id="idK"></span><h2 id="idT"></h2><div class="it" id="idIt"></div><p class="intro" id="idP"></p>
+    <span class="kick" id="idK"></span><h2 id="idT"></h2><div class="it" id="idIt"></div><p class="intro" id="idP"></p><div class="date"><b>26.12 → 06.01</b><span>Capodanno, în toată Italia</span></div>
     <div class="flow" id="flow"></div>
     <h3 class="sub" id="whyT"></h3>
     <div class="why" id="why"></div>
@@ -533,8 +570,8 @@ const CONFIG = {
   configurator: {
     kicker: "Crea il tuo set", title: "Creează-ți setul.",
     intro: "Răspunsul direct la nevoia de personalizare: alegi piesele, finisajul, culoarea mânerelor și o gravură. Prețul se actualizează pe loc.",
-    finishes: [ { id: "lucios", name: "Lucios, oglindă", add: 0, f: "none" }, { id: "mat", name: "Satinat, mat", add: 10, f: "saturate(.75) contrast(.92) brightness(.97)" }, { id: "batut", name: "Bătut manual", add: 25, f: "contrast(1.08) saturate(1.1)" } ],
-    handles: [ { id: "alama", name: "Alamă", c: "#d8b46a", add: 0 }, { id: "cupru", name: "Cupru", c: "#c56a30", add: 0 }, { id: "negru", name: "Negru mat", c: "#1b1b1b", add: 12 }, { id: "verde", name: "Verde email", c: "#173d33", add: 12 } ],
+    finishes: [ { id: "lucios", name: "Lucios, oglindă", add: 0, f: "contrast(1.06) saturate(1.08) brightness(1.04)", sw: "linear-gradient(135deg,#5a2a0e,#ffd9b0 40%,#c56a30 58%,#4a1f0a)", gloss: 1 }, { id: "mat", name: "Satinat, mat", add: 10, f: "saturate(.62) contrast(.86) brightness(1.02) blur(.3px)", sw: "linear-gradient(135deg,#9a5a34,#c48a64 50%,#8a4e2c)", gloss: 0 }, { id: "batut", name: "Bătut manual", add: 25, f: "contrast(1.12) saturate(1.12)", sw: "radial-gradient(circle at 35% 35%,#ffe0bf88 0 2px,transparent 3px) 0 0/8px 7px,radial-gradient(circle,#3a1806aa 0 2.5px,transparent 3.5px) 4px 3px/8px 7px,linear-gradient(135deg,#7a3814,#e6a06c 50%,#7a3814)", tex: 1, gloss: 1 } ],
+    handles: [ { id: "alama", name: "Alamă", c: "#d8b46a", g: "linear-gradient(135deg,#5e3f14,#f6dc98 42%,#b3842e 60%,#5e3f14)", add: 0 }, { id: "cupru", name: "Cupru", c: "#c56a30", g: "linear-gradient(135deg,#4a1f0a,#f2b47c 42%,#c56a30 60%,#4a1f0a)", add: 0 }, { id: "negru", name: "Negru mat", c: "#1b1b1b", g: "linear-gradient(135deg,#050505,#3c3c3c 45%,#121212)", add: 12 }, { id: "verde", name: "Verde email", c: "#173d33", g: "linear-gradient(135deg,#071a15,#3d8a72 42%,#173d33 60%,#071a15)", add: 12 } ],
     engraving: 15, setDiscount: 0.1, setMin: 3,
     note: "Prețuri fictive, orientative, pentru proiect. Reducere de 10% de la 3 piese."
   },
@@ -784,7 +821,7 @@ for (let i = 0; i < SEQ.count; i++) { const im = new Image(); im.src = SEQ.path(
 addEventListener("resize", size); size();
 
 /* ---------- 1. Numele ---------- */
-const mark = (sz) => `<svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="none" stroke="#d8b46a" stroke-width="2"/><circle cx="60" cy="60" r="49" fill="none" stroke="#d8b46a" stroke-width="1"/><path d="M38 84L60 34L82 84M46 68H74" fill="none" stroke="#f3efe8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 30Q60 22 78 30" fill="none" stroke="#d98a52" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="24" r="3" fill="#d98a52"/></svg>`;
+const mark = (sz) => `<svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="none" stroke="#d8b46a" stroke-width="2"/><circle cx="60" cy="60" r="49" fill="none" stroke="#d8b46a" stroke-width="1"/><path d="M38 84L60 34L82 84M46 68H74" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 30Q60 22 78 30" fill="none" stroke="#d98a52" stroke-width="2.4" stroke-linecap="round"/><circle cx="60" cy="24" r="3" fill="#d98a52"/></svg>`;
 if (!C.brand.logo) { $("logo").innerHTML = mark(40) + `<span>${esc(C.brand.name)}</span>`; $("bigMark").innerHTML = mark(380); }
 else $("bigMark").innerHTML = C.brand.logo.trim().startsWith("<svg") ? C.brand.logo : `<img src="${esc(C.brand.logo)}" alt="" style="width:100%">`;
 $("brK").textContent = C.brand.kicker; $("brName").textContent = C.brand.name; $("brSay").textContent = C.brand.say;
@@ -830,6 +867,8 @@ $("cfK").textContent = K.kicker; $("cfT").textContent = K.title; $("cfP").textCo
 $("cfPieces").innerHTML = prods.map((p,i) => `<label class="opt"><input type="checkbox" id="pc-${esc(p.id)}" name="pc" value="${esc(p.id)}" ${i < 2 ? "checked" : ""}><span><img src="${esc(p.img)}" alt="">${esc(p.name)}<em>${eur(p.price)}</em></span></label>`).join("");
 $("cfFinish").innerHTML = K.finishes.map((f,i) => `<label class="opt"><input type="radio" id="fi-${esc(f.id)}" name="fi" value="${esc(f.id)}" ${i ? "" : "checked"}><span>${esc(f.name)}<em>${f.add ? "+" + eur(f.add) : "inclus"}</em></span></label>`).join("");
 $("cfHandle").innerHTML = K.handles.map((h,i) => `<label class="opt"><input type="radio" id="ha-${esc(h.id)}" name="ha" value="${esc(h.id)}" ${i ? "" : "checked"}><span><i class="sw" style="background:${esc(h.c)}"></i>${esc(h.name)}<em>${h.add ? "+" + eur(h.add) : "inclus"}</em></span></label>`).join("");
+$("cfStage").innerHTML = prods.map(p => `<div class="tile" id="tl-${esc(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.name)}"><i class="tex"></i><i class="gloss"></i><b>${esc(p.name)}</b></div>`).join("") + `<div class="empty" id="cfEmpty">Alege cel puțin o piesă din listă.</div>`;
+const shown = new Set(); const totO = { v: 0 };
 function calc() {
   const sel = prods.filter(p => $("pc-" + p.id).checked);
   const fi = K.finishes.find(f => $("fi-" + f.id).checked) || K.finishes[0];
@@ -839,14 +878,29 @@ function calc() {
   if (txt) rows.push(["Gravură", K.engraving]);
   let tot = rows.reduce((a, r) => a + r[1], 0);
   const disc = sel.length >= K.setMin ? Math.round(tot * K.setDiscount) : 0;
-  if (disc) rows.push(["Reducere set", -disc]);
+  if (disc) rows.push(["Reducere set " + Math.round(K.setDiscount * 100) + "%", -disc]);
   tot -= disc;
-  $("cfList").innerHTML = rows.length ? rows.map(r => `<li><span>${esc(r[0])}</span><span>${r[1] < 0 ? "−" + eur(-r[1]) : eur(r[1])}</span></li>`).join("") : `<li><span>Alege cel puțin o piesă</span><span></span></li>`;
-  $("cfTot").textContent = eur(tot);
-  const main = sel[0] || prods[0];
-  $("cfImg").src = main.id === "casseruola" || !sel.length ? "img/oala-marmura.jpg" : main.img;
-  $("cfImg").style.filter = fi.f;
-  $("cfEngr").textContent = txt; $("cfEngr").style.color = ha.id === "negru" || ha.id === "verde" ? "#2a1206" : "#3a1806";
+  $("cfList").innerHTML = rows.length ? rows.map(r => `<li><span>${esc(r[0])}</span><span>${r[1] < 0 ? "−" + eur(-r[1]) : eur(r[1])}</span></li>`).join("") : `<li><span>Nicio piesă aleasă</span><span></span></li>`;
+  /* scena cu piesele alese */
+  const st = $("cfStage"); st.className = "stage img n" + Math.max(1, sel.length);
+  $("cfEmpty").style.display = sel.length ? "none" : "grid";
+  prods.forEach(p => {
+    const t = $("tl-" + p.id), on = sel.includes(p);
+    t.classList.toggle("on", on);
+    t.querySelector("img").style.filter = fi.f;
+    t.querySelector(".tex").style.opacity = fi.tex ? .22 : 0;
+    t.querySelector(".gloss").style.opacity = fi.gloss ? 1 : 0;
+    if (on && !shown.has(p.id) && window.gsap) gsap.fromTo(t, { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: .9, ease: "power3.out" });
+    on ? shown.add(p.id) : shown.delete(p.id);
+  });
+  /* detaliile: finisaj, mânere, gravură */
+  $("cfSwF").style.background = fi.sw; $("cfFi").textContent = fi.name;
+  $("cfSwH").style.background = ha.g; $("cfHa").textContent = ha.name;
+  $("cfMed").innerHTML = `<i>${esc(C.brand.name)}</i>${txt ? esc(txt) : "numele tău aici"}`;
+  $("cfMed").style.opacity = txt ? 1 : .55;
+  /* totalul numără până la valoarea nouă */
+  if (window.gsap) gsap.to(totO, { v: tot, duration: .7, ease: "power2.out", onUpdate: () => { $("cfTot").textContent = eur(Math.round(totO.v)); } });
+  else $("cfTot").textContent = eur(tot);
   $("cfMsg").textContent = "";
 }
 $("cfForm").addEventListener("input", calc);
@@ -863,7 +917,7 @@ $("chans").innerHTML = S.channels.map(([n,v]) => `<div class="chrow"><b>${esc(n)
 
 /* ---------- 7. Ideea ---------- */
 const I = C.idea;
-$("idK").textContent = I.kicker; $("idT").textContent = I.title; $("idIt").textContent = I.sub; $("idP").textContent = I.intro;
+$("wm").innerHTML = mark(820); $("idK").textContent = I.kicker; $("idT").textContent = I.title; $("idIt").textContent = I.sub; $("idP").textContent = I.intro;
 $("flow").innerHTML = I.flow.map((f,i) => `<div class="fl2"><b>${i+1}</b><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p></div>`).join("");
 $("whyT").textContent = I.whyTitle;
 $("why").innerHTML = I.why.map(w => `<div><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p></div>`).join("");
@@ -893,15 +947,44 @@ else {
     /* Scroll fluid (Lenis), legat de ScrollTrigger */
     let lenis = null;
     try {
-      lenis = new Lenis({ lerp: .09 });
+      lenis = new Lenis({ lerp: .065, wheelMultiplier: .85, touchMultiplier: 1.2 });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
     } catch (e) { lenis = null; }
+    let skipFilm = () => {};
     document.addEventListener("click", e => {
       const a = e.target.closest('a[href^="#"]'); if (!a || !lenis) return;
       const t = document.querySelector(a.getAttribute("href")); if (!t) return;
-      e.preventDefault(); lenis.scrollTo(t, { duration: 1.6 });
+      e.preventDefault(); skipFilm(); lenis.start();
+      const top = t.closest(".pin-spacer") || t, y = top.getBoundingClientRect().top + scrollY, d = Math.abs(y - scrollY);
+      lenis.scrollTo(y, { duration: Math.min(3, 1.4 + d / 4000), easing: k => k < .5 ? 8 * k ** 4 : 1 - (-2 * k + 2) ** 4 / 2, lock: true });
     });
+
+    /* Bara de sus: sticlă mată la scroll, deschisă la culoare peste secțiunile albe, link-ul secțiunii curente evidențiat */
+    const nav = document.querySelector("nav");
+    const navSecs = [...document.querySelectorAll("body > section, .pin-spacer > section, footer")];
+    const navMode = () => {
+      const y = 40; let cur = null;
+      for (const sct of navSecs) { const r = sct.getBoundingClientRect(); if (r.top <= y && r.bottom > y) { cur = sct; break; } }
+      nav.classList.toggle("solid", scrollY > 60);
+      nav.classList.toggle("light", !!cur && cur.matches(".prof, .col, .conf"));
+      nav.classList.toggle("copper", !!cur && cur.matches(".idea"));
+    };
+    ScrollTrigger.addEventListener("refresh", navMode); addEventListener("scroll", navMode, { passive: true }); navMode();
+    document.querySelectorAll("nav ul a").forEach(a => { const t = document.querySelector(a.getAttribute("href")); if (t) ScrollTrigger.create({ trigger: t, start: "top 50%", end: "bottom 50%", onToggle: s => a.classList.toggle("on", s.isActive) }); });
+
+    /* Cursorul: un punct și un inel care îl urmează cu întârziere, mai mare peste lucrurile pe care poți da click */
+    if (matchMedia("(pointer: fine)").matches) {
+      root.classList.add("cc");
+      const cx = gsap.quickTo("#cur", "x", { duration: .12 }), cy = gsap.quickTo("#cur", "y", { duration: .12 });
+      const rx = gsap.quickTo("#ring", "x", { duration: .55, ease: "power3" }), ry = gsap.quickTo("#ring", "y", { duration: .55, ease: "power3" });
+      const ring = $("ring");
+      addEventListener("pointermove", e => { cx(e.clientX); cy(e.clientY); rx(e.clientX); ry(e.clientY); });
+      addEventListener("pointerover", e => ring.classList.toggle("big", !!e.target.closest("a, button, label, .card, video")));
+      addEventListener("pointerdown", () => ring.classList.add("down")); addEventListener("pointerup", () => ring.classList.remove("down"));
+      document.addEventListener("mouseleave", () => gsap.to(["#cur", "#ring"], { opacity: 0, duration: .3 }));
+      document.addEventListener("mouseenter", () => gsap.to(["#cur", "#ring"], { opacity: 1, duration: .3 }));
+    }
 
     /* Intro: literele urcă, linia de alamă se întinde, cortina se ridică */
     lenis && lenis.stop();
@@ -946,15 +1029,38 @@ else {
     for (const t of ["wheel", "touchmove", "keydown"]) addEventListener(t, start, { passive: false });
     $("cue").addEventListener("click", start);
     $("skip").addEventListener("click", () => film.progress(1));
+    skipFilm = () => { if (!played) { played = true; film.progress(1); } else if (playing) film.progress(1); };
 
     /* Banda italiană se mișcă invers față de scroll */
     gsap.fromTo("#marq", { xPercent: 0 }, { xPercent: -33, ease: "none",
       scrollTrigger: { trigger: ".marq", start: "top bottom", end: "bottom top", scrub: true } });
 
     /* Titlurile secțiunilor intră ușor */
-    gsap.utils.toArray(".sec h2, .brand h2, .atel h2, .conf h2, .idea h2").forEach(h =>
-      gsap.from(h, { y: 50, opacity: 0, duration: 1, ease: "expo.out", scrollTrigger: { trigger: h, start: "top 85%" } }));
-    gsap.from("#bigMark", { rotation: -40, scale: .7, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: "#brand", start: "top 70%" } });
+    const lux = "power4.out";
+    gsap.utils.toArray(".sec h2, .brand h2, .atel h2, .conf h2, .idea h2, .col h2, .cult .over h2, footer h2").forEach(h => {
+      words(h, h.textContent);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: h, start: "top 86%" } });
+      tl.from(h.querySelectorAll(".w>span"), { yPercent: 115, rotation: 3, duration: 1.6, ease: lux, stagger: .045 });
+      const sib = h.parentElement.querySelectorAll(":scope > .kick, :scope > .intro, :scope > .it, :scope > p");
+      if (sib.length) tl.from(sib, { opacity: 0, y: 18, duration: 1.4, ease: "power3.out", stagger: .08 }, .25);
+    });
+    /* Pozele se dezvăluie lent, ca o cortină */
+    gsap.utils.toArray(".cprev .img, .card .ph").forEach(el => gsap.fromTo(el, { clipPath: "inset(14% 10% 14% 10%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.8, ease: "expo.inOut", scrollTrigger: { trigger: el, start: "top 88%" } }));
+    gsap.fromTo(".cult video", { scale: 1.18 }, { scale: 1, ease: "none", scrollTrigger: { trigger: ".cult", start: "top bottom", end: "bottom top", scrub: true } });
+    /* Frâna pe secțiuni: când te oprești aproape de începutul unei secțiuni, pagina se așază singură pe ea */
+    if (lenis) {
+      const tops = () => [...document.querySelectorAll("body > section:not(.marq), body > footer, .pin-spacer > section")].map(e => Math.round(e.getBoundingClientRect().top + scrollY));
+      let idle;
+      lenis.on("scroll", ({ velocity }) => {
+        clearTimeout(idle);
+        if (Math.abs(velocity) > .4 || playing) return;
+        idle = setTimeout(() => {
+          const y = scrollY, h = innerHeight, near = tops().filter(t => Math.abs(t - y) < h * .28 && Math.abs(t - y) > 4).sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0];
+          if (near !== undefined) lenis.scrollTo(near, { duration: 1.3, easing: t => 1 - Math.pow(1 - t, 4) });
+        }, 140);
+      });
+    }
+    gsap.from("#bigMark", { rotation: -25, scale: .85, opacity: 0, duration: 2.2, ease: lux, scrollTrigger: { trigger: "#brand", start: "top 70%" } });
 
     /* Cifrele pieței numără de la zero */
     gsap.utils.toArray(".stat b").forEach(b => {
@@ -962,11 +1068,10 @@ else {
       gsap.to(o, { v: n, duration: 1.8, ease: "power2.out", scrollTrigger: { trigger: b, start: "top 85%" },
         onUpdate: () => { b.innerHTML = o.v.toFixed(d).replace(".", ",") + suf; } });
     });
-    gsap.from(".per, .challenge", { y: 40, opacity: 0, stagger: .12, duration: .9, ease: "power2.out", scrollTrigger: { trigger: "#personas", start: "top 80%" } });
+    gsap.from(".per, .challenge", { y: 40, opacity: 0, stagger: .12, duration: 1.4, ease: "power3.out", scrollTrigger: { trigger: "#personas", start: "top 80%" } });
 
     /* Cultura: textul vine peste clip */
-    gsap.from(".cult .over > .wrap > *", { y: 40, opacity: 0, stagger: .12, duration: 1, ease: "expo.out", scrollTrigger: { trigger: ".cult", start: "top 60%" } });
-    gsap.from("#cgrid > div", { y: 40, opacity: 0, stagger: .15, duration: .9, scrollTrigger: { trigger: "#cgrid", start: "top 85%" } });
+    gsap.from("#cgrid > div", { y: 40, opacity: 0, stagger: .15, duration: 1.4, ease: "power3.out", scrollTrigger: { trigger: "#cgrid", start: "top 85%" } });
 
     /* Hofstede: barele se umplu */
     gsap.utils.toArray(".bar i").forEach(i => gsap.fromTo(i, { width: "0%" }, { width: i.dataset.w + "%", duration: 1.4, ease: "expo.out", scrollTrigger: { trigger: i, start: "top 88%" } }));
@@ -977,7 +1082,7 @@ else {
     gsap.timeline({ scrollTrigger: { trigger: "#steps", start: "top 75%", end: "bottom 45%", scrub: 1 } })
       .to("#stepLine", { strokeDashoffset: 0, duration: steps.length, ease: "none" }, 0)
       .to(steps, { opacity: 1, stagger: 1, duration: .5 }, 0)
-      .from(steps.map(s => s.querySelector("b")), { scale: .4, stagger: 1, duration: .5, ease: "back.out(2)" }, 0);
+      .from(steps.map(s => s.querySelector("b")), { scale: .6, stagger: 1, duration: .5, ease: "power3.out" }, 0);
     gsap.fromTo(".atph", { clipPath: "inset(12% 8% 12% 8%)" }, { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: ".atph", start: "top 90%", end: "top 30%", scrub: true } });
 
     /* Materiale */
@@ -1005,12 +1110,13 @@ else {
       scrollTrigger: { trigger: card, containerAnimation: ht, start: "left right", end: "center center", scrub: true } }));
 
     /* Strategie: cardurile 4P și barele de buget */
-    gsap.from(".p4", { y: 40, opacity: 0, stagger: .12, duration: .9, scrollTrigger: { trigger: "#ps", start: "top 80%" } });
+    gsap.from(".p4", { y: 40, opacity: 0, stagger: .12, duration: 1.4, ease: "power3.out", scrollTrigger: { trigger: "#ps", start: "top 80%" } });
     gsap.utils.toArray(".bb i").forEach(i => gsap.fromTo(i, { width: "0%" }, { width: i.dataset.w * 2.5 + "%", duration: 1.3, ease: "expo.out", scrollTrigger: { trigger: i, start: "top 90%" } }));
 
+    gsap.fromTo("#wm", { rotation: -12 }, { rotation: 12, ease: "none", scrollTrigger: { trigger: ".idea", start: "top bottom", end: "bottom top", scrub: true } });
     /* Ideea */
-    gsap.from(".fl2", { y: 50, opacity: 0, stagger: .15, duration: .9, ease: "power2.out", scrollTrigger: { trigger: "#flow", start: "top 80%" } });
-    gsap.from(".why > div", { y: 30, opacity: 0, stagger: .1, duration: .8, scrollTrigger: { trigger: "#why", start: "top 85%" } });
+    gsap.from(".fl2", { y: 50, opacity: 0, stagger: .15, duration: 1.4, ease: "power3.out", scrollTrigger: { trigger: "#flow", start: "top 80%" } });
+    gsap.from(".why > div", { y: 30, opacity: 0, stagger: .1, duration: 1.3, ease: "power3.out", scrollTrigger: { trigger: "#why", start: "top 85%" } });
   });
 }
 }
