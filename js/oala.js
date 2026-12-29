@@ -81,20 +81,23 @@ const Oala = (() => {
   }
 
   /* ---------- texturi generate ---------- */
-  function hammerTex() {                       // adâncituri de ciocan, în fagure ușor neregulat
+  // dă voie paginii să deseneze între două calcule grele
+  const pauza = () => new Promise(r => { let ok = 0; const f = () => { if (!ok) { ok = 1; r(); } }; requestAnimationFrame(() => setTimeout(f)); setTimeout(f, 80); });
+  async function hammerTex() {                       // adâncituri de ciocan, în fagure ușor neregulat
     const co = 12, ro = 14, W = 768, H = Math.round(W * ro * .866 / co), cs = W / co, rs = H / ro;
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const P = Array.from({ length: ro }, (_, j) => Array.from({ length: co }, (_, i) => [(i + (j % 2 ? .5 : 0) + (rnd() - .5) * .26) * cs, (j + (rnd() - .5) * .30) * rs, .82 + rnd() * .36]));
     const h = new Float32Array(W * H), kk = .075;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let t0 = performance.now(); for (let y = 0; y < H; y++) { if (performance.now() - t0 > 9) { await pauza(); t0 = performance.now(); } for (let x = 0; x < W; x++) {
       const j0 = Math.floor(y / rs), i0 = Math.floor(x / cs); let s = 0;
-      for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) {
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         const j = j0 + dj, i = i0 + di, jj = (j + ro * 2) % ro, ii = (i + co * 2) % co, p = P[jj][ii];
         const dx = (x - p[0] - (i - ii) * cs) / cs, dy = (y - p[1] - (j - jj) * rs) / cs, d = dx * dx + dy * dy;
         if (d < 1.6) s += Math.exp(-d * p[2] / kk);
       }
       h[y * W + x] = -kk * Math.log(s + 1e-9);
-    }
+    } }
+    await pauza();
     const D = new Uint8Array(W * H * 4), G = 60;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const X = h[y * W + (x + 1) % W] - h[y * W + (x + W - 1) % W], Y = h[((y + 1) % H) * W + x] - h[((y + H - 1) % H) * W + x];
@@ -103,17 +106,17 @@ const Oala = (() => {
     }
     const t = new T.DataTexture(D, W, H, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
   }
-  function marbleTex() {
+  async function marbleTex() {
     const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N);
     const R = new Float32Array(65536).map(() => Math.random()), f = v => v * v * (3 - 2 * v);
     const n = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = f(x - i), v = f(y - j), q = (a, b) => R[((b & 255) << 8) | (a & 255)]; return lerp(lerp(q(i, j), q(i + 1, j), u), lerp(q(i, j + 1), q(i + 1, j + 1), u), v); };
     const fb = (x, y) => .5 * n(x, y) + .25 * n(x * 2, y * 2) + .125 * n(x * 4, y * 4) + .0625 * n(x * 8, y * 8);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let t0 = performance.now(); for (let y = 0; y < N; y++) { if (performance.now() - t0 > 9) { await pauza(); t0 = performance.now(); } for (let x = 0; x < N; x++) {
       const u = x / N * 5, v = y / N * 5, w = fb(u + 9, v + 3) * 3.2;
       const a = Math.abs(S((u * .8 + v * 1.1 + w) * 2.1)), b = Math.abs(S((u * 1.7 - v * .7 + w * 1.4) * 1.9 + 2));
       const vein = Math.pow(1 - a, 16) * .55 + Math.pow(1 - b, 30) * .4, cl = fb(u * .7 + 20, v * .7) * .16, L = 243 - 120 * vein * fb(u * 2, v * 2 + 40) * 1.7 - 90 * cl, o = (y * N + x) * 4;
       im.data[o] = L; im.data[o + 1] = L; im.data[o + 2] = L * .985; im.data[o + 3] = 255;
-    }
+    } }
     g.putImageData(im, 0, 0); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
   }
   function blobTex() {
@@ -311,22 +314,28 @@ const Oala = (() => {
     box(9, 2.4, 0, -6, 5, .55, [1, .7, .5]); box(9, 4.5, 1, 1.5, 11, .62, [1, .92, .84]); box(3, 5, -4.5, .5, 9, 1.1);
     const p = new T.PMREMGenerator(ren), t = p.fromScene(s, .012).texture; p.dispose(); return t;
   }
-  function init(cv, opt = {}) {
+  /* se construiește în pași mici, ca logo-ul de la încărcare să rămână fluid */
+  async function init(cv, opt = {}) {
     ren = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.02; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
-    sc = new T.Scene(); cam = new T.PerspectiveCamera(FOV, 1, .5, 60); cam.position.set(0, 0, D); sc.environment = studio();
+    sc = new T.Scene(); cam = new T.PerspectiveCamera(FOV, 1, .5, 60); cam.position.set(0, 0, D); await pauza(); sc.environment = studio(); await pauza();
     key = new T.DirectionalLight(0xfff0dc, 1.7); key.position.set(-4, 8, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); key.shadow.radius = 5; key.shadow.bias = -.0006; sc.add(key);
-    hammer = hammerTex(); marble = marbleTex(); blob = blobTex();
+    hammer = await hammerTex(); marble = await marbleTex(); blob = blobTex(); await pauza();
     root = new T.Group(); tilt = new T.Group(); spin = new T.Group(); off = new T.Group(); sc.add(root); root.add(tilt); tilt.add(spin); spin.add(off); off.position.y = -.62;
-    H0 = build('oala', { morph: true }); off.add(H0.g); stp = stamp(opt.stamp || 'ARAMĂ • FATTA A MANO • TRANSILVANIA • '); off.add(stp);
+    H0 = build('oala', { morph: true }); off.add(H0.g); await pauza(); stp = stamp(opt.stamp || 'ARAMĂ • FATTA A MANO • TRANSILVANIA • '); off.add(stp);
     eng = engraver(.990, 1.002, .30, .66, .74); off.add(eng.o);
     plinth = new T.Group(); const pm = new T.MeshPhysicalMaterial({ map: marble, roughness: .22, envMapIntensity: .55, clearcoat: .4, clearcoatRoughness: .15 }); const pl = new T.Mesh(lathe(fillet([[0, -.26], [1.56, -.26, .03], [1.62, -.2, .02], [1.62, -.035, .03], [1.58, 0, .02], [0, 0]], 5, .1), { planar: true, uv: 3.4 }), pm); pl.receiveShadow = true; plinth.add(pl);
     shadow = new T.Mesh(new T.PlaneGeometry(2.7, 2.7), new T.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })); shadow.rotation.x = -PI / 2; shadow.position.y = .004; plinth.add(shadow); off.add(plinth); plinth.position.y = -.004;
-    rag = ragu(.955); off.add(rag.g); rag.g.visible = false; abur = vapor(); root.add(abur); cio = cioburi(); sc.add(cio); cio.visible = false;
+    await pauza(); rag = ragu(.955); off.add(rag.g); rag.g.visible = false; abur = vapor(); root.add(abur); await pauza(); cio = cioburi(); sc.add(cio); cio.visible = false;
     resize(); return api;
   }
   let qual = 1;
   function lighter() { if (qual > .56) { qual *= .82; resize(); } }      // laptop lent: scade rezoluția 3D, nu fluiditatea
   function resize() { W = innerWidth; H = innerHeight; ren.setPixelRatio(Math.min(devicePixelRatio || 1, W > 1700 ? 1.35 : 1.75) * qual); ren.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+  /* pregătește plăcile video din timp: shaderele se compilează în paralel, fără să blocheze pagina */
+  async function incalzeste(stare) {
+    await pauza(); if (ren.compileAsync) await Promise.race([ren.compileAsync(sc, cam).catch(() => 0), new Promise(r => setTimeout(r, 6000))]);
+    await pauza(); render(stare); await pauza(); SET.vis = 1; render(stare); SET.vis = 0; await pauza();
+  }
   const visH = () => 2 * D * Math.tan(FOV * PI / 360);
 
   /* s: x,y (fracții de ecran față de centru), s (mărime: fracție din înălțime), rx, ry, rz, lid, form, han, pl, eng, a (vizibil)
@@ -362,17 +371,17 @@ const Oala = (() => {
   const SET = {
     vis: 0, x: -.2, y: -.05, s: .5, ang: 0, vel: 0, target: null, P: {}, on: new Set(), fin: 'lucios', han: 'alama', g: null,
     BASE: { casseruola: 'rame', padella: 'fier', tegame: 'ghisa', moka: 'aluminiu' }, ORD: ['casseruola', 'padella', 'tegame', 'moka'],
-    make() {
+    async make() {
       if (this.g) return; const g = this.g = new T.Group(); this.r = new T.Group(); g.add(this.r); sc.add(g); g.visible = false;
       const tb = new T.Mesh(lathe(fillet([[0, -.24], [2.76, -.24, .03], [2.83, -.18, .02], [2.83, -.035, .03], [2.78, 0, .02], [0, 0]], 5, .12), { planar: true, uv: 5 }), new T.MeshPhysicalMaterial({ map: marble, roughness: .2, envMapIntensity: .6, clearcoat: .5, clearcoatRoughness: .12 })); tb.receiveShadow = true; this.r.add(tb);
-      this.ORD.forEach((k, i) => {
-        const b = MAT[this.BASE[k]], p = build(k === 'casseruola' ? 'casseruola' : k, { bodyM: this.BASE[k], handM: k === 'moka' ? 'negru' : 'alama', inM: k === 'tegame' ? 'crema' : k === 'padella' ? 'fier' : 'cositor' });
+      for (const [i, k] of this.ORD.entries()) {
+        await pauza(); const b = MAT[this.BASE[k]], p = build(k === 'casseruola' ? 'casseruola' : k, { bodyM: this.BASE[k], handM: k === 'moka' ? 'negru' : 'alama', inM: k === 'tegame' ? 'crema' : k === 'padella' ? 'fier' : 'cositor' });
         const sc0 = { casseruola: .92, padella: .86, tegame: .88, moka: .80 }[k], a = i * PI / 2, w = new T.Group(); p.a = a; p.k = 0; p.sc = sc0; w.position.set(S(a) * 1.40, 0, C(a) * 1.40); w.rotation.y = a; const t = new T.Group(); t.rotation.y = { casseruola: -.55, padella: -.6, tegame: .25, moka: -.5 }[k]; t.add(p.g); w.add(t); p.w = w;
         const sh = new T.Mesh(new T.PlaneGeometry(2.6, 2.6), new T.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })); sh.rotation.x = -PI / 2; sh.position.y = .005; sh.scale.setScalar(k === 'moka' ? .55 : k === 'casseruola' ? .92 : 1.05); w.add(sh); p.sh = sh;
         if (k === 'casseruola') { p.e = engraver(.982, 1.0, .27, .63, .74); p.g.rotation.y = 0; p.e.o.rotation.y = .55; p.g.add(p.e.o); }
         if (k === 'tegame') { p.e = engraver(1.10, 1.142, .15, .45, .56); p.e.o.rotation.y = -.25; p.g.add(p.e.o); }
         this.P[k] = p; this.r.add(w);
-      });
+      }
       // materiale derivate din finisaj
       for (const k of this.ORD) for (const f of ['lucios', 'mat', 'batut']) { const b = MAT[this.BASE[k]]; MAT[k + '-' + f] = { ...b, r: f === 'mat' ? Math.min(.62, b.r + .30) : b.r * (f === 'batut' ? 1.05 : .72), h: f === 'batut' ? 1 : 0, e: f === 'mat' ? b.e * .15 : b.e }; }
       for (const k of this.ORD) { const p = this.P[k]; p.f = [k + '-lucios', k + '-lucios', 1]; p.hh = [k === 'moka' ? 'negru' : 'alama', k === 'moka' ? 'negru' : 'alama', 1]; }
@@ -393,6 +402,6 @@ const Oala = (() => {
       }
     }
   };
-  const api = { init, render, resize, lighter, set: SET, LOOK, engrave: t => eng.draw(t), get gl() { return ren; } };
+  const api = { init, incalzeste, render, resize, lighter, set: SET, LOOK, engrave: t => eng.draw(t), get gl() { return ren; } };
   return api;
 })();

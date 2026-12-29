@@ -110,9 +110,9 @@
     return { sel, fi, ha, txt };
   }
   let ok3d = false;
-  function cfgInit() {
+  async function cfgInit() {
     try { const s = JSON.parse(localStorage.getItem('arama-set')); if (s) { C.produs.produse.forEach(x => $('#pc-' + x.id).checked = s.p.includes(x.id)); if ($('#fi-' + s.f)) $('#fi-' + s.f).checked = true; if ($('#ha-' + s.h)) $('#ha-' + s.h).checked = true; $('#gr').value = s.g; } } catch (e) { }
-    const r = calc(true), S = Oala.set; if (ok3d) { S.make(); r.sel.forEach(x => S.on.add(x.id)); if (r.fi.id !== 'lucios') S.finish(r.fi.id); if (r.ha.id !== 'alama') S.handle(r.ha.id); S.text(r.txt || ' '); if (r.sel[0]) S.focus(r.sel[0].id); }
+    const r = calc(true), S = Oala.set; if (ok3d) { await S.make(); r.sel.forEach(x => S.on.add(x.id)); if (r.fi.id !== 'lucios') S.finish(r.fi.id); if (r.ha.id !== 'alama') S.handle(r.ha.id); S.text(r.txt || ' '); if (r.sel[0]) S.focus(r.sel[0].id); }
     $('#cf').addEventListener('submit', e => e.preventDefault());
     $('#cf').addEventListener('input', e => { const t = e.target, r = calc(); if (!ok3d) return; if (t.name === 'pc') { S.toggle(t.value, t.checked); if (!t.checked && r.sel[0]) S.focus(r.sel[0].id); } if (t.name === 'fi') S.finish(t.value); if (t.name === 'ha') S.handle(t.value); if (t.id === 'gr') { S.text(r.txt || ' '); const k = r.sel.find(x => x.id === 'casseruola' || x.id === 'tegame'); if (k) S.focus(k.id); } });
     $('#sur').addEventListener('click', () => {
@@ -245,17 +245,17 @@
 
   /* ---------- pornire ---------- */
   async function start() {
-    const L = $('#load'), pas = v => L.style.setProperty('--l', v), wait = ms => new Promise(r => setTimeout(r, ms));
-    const fonts = Promise.all(['400 40px "Bodoni Moda"', 'italic 600 40px "Bodoni Moda"', '500 40px "Bodoni Moda"', '400 16px "Work Sans"'].map(f => document.fonts.load(f, 'Aramăț€').catch(() => 0))).then(() => pas(.35));
+    const L = $('#load'), wait = ms => new Promise(r => setTimeout(r, ms));
+    const fonts = Promise.all(['400 40px "Bodoni Moda"', 'italic 600 40px "Bodoni Moda"', '500 40px "Bodoni Moda"', '400 16px "Work Sans"'].map(f => document.fonts.load(f, 'Aramăț€').catch(() => 0)));
     const clip = v1.readyState > 3 ? 0 : new Promise(r => { v1.addEventListener('canplaythrough', r, { once: true }); v1.addEventListener('error', r, { once: true }); });
-    await Promise.race([Promise.all([fonts, clip]), wait(9000)]); pas(.75); await wait(60);
-    try { Oala.init($('#gl'), { stamp: C.brand.stampila }); Oala.engrave(id.anGravat); ok3d = true; } catch (e) { console.warn('Fără WebGL:', e); document.body.classList.add('no3d'); }
-    layout(); cfgInit();
-    // desenează o dată tot ce e greu, sub cortina de încărcare, ca să nu sacadeze la prima apariție
-    if (ok3d) { Oala.set.vis = 1; Oala.render({ ...D0, A: 'rame', B: 'vechi', w: .5, pl: 1, eng: 1, rg: 1, cb: 1, lid: .5 }, 0); Oala.set.vis = 0; } pas(1);
+    // logo-ul se desenează întâi, nederanjat; abia apoi începe munca grea
+    await Promise.race([Promise.all([fonts, clip, wait(calm ? 0 : 1350)]), wait(9000)]);
+    try { await Oala.init($('#gl'), { stamp: C.brand.stampila }); Oala.engrave(id.anGravat); ok3d = true; } catch (e) { console.warn('Fără WebGL:', e); document.body.classList.add('no3d'); }
+    layout(); await cfgInit();
+    if (ok3d) await Oala.incalzeste({ ...D0, A: 'rame', B: 'vechi', w: .5, pl: 1, eng: 1, rg: 1, cb: 1, lid: .5 });
     if (!calm) { lenis = new Lenis({ lerp: .11, wheelMultiplier: .9, smoothWheel: true }); }
     history.scrollRestoration = 'manual'; const h = location.hash.slice(1); if (/^[1-7]$/.test(h)) lenis ? lenis.scrollTo(y(capAt[+h]), { immediate: true, force: true }) : scrollTo(0, y(capAt[+h])); else scrollTo(0, 0);
-    requestAnimationFrame(frame); await wait(calm ? 0 : 350); ready = true; if (B[Math.round(cur())].sc === 'film') filmStart(); gsap.to(L, { opacity: 0, duration: calm ? 0 : .9, ease: 'power2.inOut', onComplete: () => L.remove() });
+    requestAnimationFrame(frame); await wait(calm ? 0 : 350); ready = true; if (B[Math.round(cur())].sc === 'film') filmStart(); L.classList.add('gata'); setTimeout(() => L.remove(), calm ? 0 : 950);
   }
   let rz; addEventListener('resize', () => { clearTimeout(rz); const at = Math.round(cur()); rz = setTimeout(() => { layout(); lenis?.resize(); lenis ? lenis.scrollTo(y(at), { immediate: true, force: true }) : scrollTo(0, y(at)); }, 120); });
   addEventListener('hashchange', () => { const h = location.hash.slice(1); if (/^[1-7]$/.test(h) && B[act].cap !== +h) go(capAt[+h]); });
