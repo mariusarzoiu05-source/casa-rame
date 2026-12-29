@@ -120,7 +120,7 @@
       C.produs.produse.forEach((x, i) => { const c = $('#pc-' + x.id), v = i === 0 || Math.random() < .7; if (c.checked !== v) { c.checked = v; if (ok3d) v ? S.on.add(x.id) : S.on.delete(x.id); } });
       const f = pick(K.finisaje), h = pick(K.manere); $('#fi-' + f.id).checked = $('#ha-' + h.id).checked = true; $('#gr').value = pick(nume.filter(n => n !== $('#gr').value)); const r = calc(); if (ok3d) { S.finish(f.id); S.handle(h.id); S.text(r.txt); S.focus('casseruola'); }
     });
-    const d = $('.drag'); let px = null; d.addEventListener('pointerdown', e => { px = e.clientX; d.setPointerCapture(e.pointerId); }); d.addEventListener('pointermove', e => { if (px == null || !ok3d) return; const v = (e.clientX - px) * .007; px = e.clientX; S.target = null; S.ang += v; S.vel = v; }); d.addEventListener('pointerup', () => px = null); d.addEventListener('pointercancel', () => px = null);
+    const d = $('.drag'); let px = null; d.addEventListener('pointerdown', e => { px = e.clientX; d.setPointerCapture(e.pointerId); }); d.addEventListener('pointermove', e => { if (px == null || !ok3d) return; const v = (e.clientX - px) * .007; px = e.clientX; S.target = null; S.ang += v; S.vel = v * .35; }); d.addEventListener('pointerup', () => px = null); d.addEventListener('pointercancel', () => px = null);
   }
 
   /* ---------- intrarea și ieșirea textelor ---------- */
@@ -152,6 +152,7 @@
     if (i === act) return; const prev = act; act = i; const b = B[i], l = loc[i]; hideFor(i); secs[b.sc].classList.add('on');
     blocks.forEach(o => { if (visible(o, i) && !o.up) { o.up = true; enter(o, prev < 0); } });
     setTimeout(() => Object.entries(secs).forEach(([k, e]) => { if (k !== B[act].sc) e.classList.remove('on'); }), calm ? 0 : 330);
+    setTimeout(() => { if (document.body.classList.contains('cc')) tinta(document.elementFromPoint(cx, cy)); }, 380);
     document.body.dataset.tone = b.s.tone; $$('[data-act]', secs[b.sc]).forEach(x => x.classList.toggle('act', +x.dataset.act === l));
     $$('#nav a').forEach(a => a.classList.toggle('act', +a.dataset.c === b.cap));
     $$('.sc video').forEach(v => { const on = v.closest('.sc') === secs[b.sc]; if (on && v.paused) v.play().catch(() => { }); if (!on && !v.paused) setTimeout(() => { if (v.closest('.sc') !== secs[B[act].sc]) v.pause(); }, 700); });
@@ -218,10 +219,24 @@
   let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 3200); }; addEventListener('pointermove', wake); wake();
   let mx = 0, my = 0, ux = 0, uy = 0; addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
 
+  /* ---------- cursorul (doar cu mouse; dispare după 3 secunde de nemișcare) ---------- */
+  const punct = document.createElement('div'), inel = document.createElement('div'); punct.id = 'punct'; inel.id = 'inel'; punct.ariaHidden = inel.ariaHidden = 'true';
+  inel.innerHTML = '<svg viewBox="0 0 56 28"><path d="M13 8l-6 6 6 6M43 8l6 6-6 6"/></svg>'; document.body.append(inel, punct);
+  let cx = 0, cy = 0, ix = 0, iy = 0;
+  const tinta = e => { const t = !e?.closest ? '' : e.closest('.txt') ? 'text' : e.closest('a,button,label') ? 'apas' : ok3d && e.closest('.drag') ? 'rot' : ''; if (inel.dataset.t !== t) inel.dataset.t = punct.dataset.t = t; };
+  const mutaInel = dt => { const k = calm ? 1 : 1 - Math.exp(-dt * 17); ix += (cx - ix) * k; iy += (cy - iy) * k; inel.style.transform = `translate3d(${ix.toFixed(1)}px,${iy.toFixed(1)}px,0)`; };
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || !ready) return; cx = e.clientX; cy = e.clientY; punct.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+    if (!document.body.classList.contains('cc')) { ix = cx; iy = cy; mutaInel(0); document.body.classList.add('cc'); } tinta(e.target);
+  });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') inel.classList.add('jos'); else document.body.classList.remove('cc'); });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => inel.classList.remove('jos'));
+  document.documentElement.addEventListener('mouseleave', () => document.body.classList.remove('cc'));
+
   /* ---------- bucla ---------- */
   let slow = .016, qT = 0, last = 0, hit = 0, hamT = 0, bgKey = '', shake = 0; const bg = $('#bg').style, gl = $('#gl'), mare = $('#mare'), fat = $('#fatada'), ors = $('#oras'), nav = $$('#nav a');
   function frame(ms) {
-    const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t; lenis && lenis.raf(ms); const T = cur(); if (goal === null || Math.abs(T - goal) < .5) setActive(Math.round(T));
+    const t = ms / 1000, dt = Math.min(.05, t - last || .016); last = t; lenis && lenis.raf(ms); mutaInel(dt); const T = cur(); if (goal === null || Math.abs(T - goal) < .5) setActive(Math.round(T));
     const s = sample(T), W = innerWidth, H = innerHeight, bk = s.c1 + s.c2 + s.gx.toFixed(1) + s.gy.toFixed(1); if (bk !== bgKey) { bgKey = bk; bg.setProperty('--c1', `rgb(${s.c1})`); bg.setProperty('--c2', `rgb(${s.c2})`); bg.setProperty('--gx', s.gx + '%'); bg.setProperty('--gy', s.gy + '%'); }
     drawFilm(s); const acoperit = s.iris > .999 && s.fa > .99; Harta.draw(s, port());
     // cuvântul uriaș din spatele oalei

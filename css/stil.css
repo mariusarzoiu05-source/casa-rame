@@ -33,7 +33,7 @@ button,input{font:inherit;color:inherit}
 .sc[data-tone=l]{color:var(--verde)}
 .b{position:absolute;visibility:hidden}
 .b.on{visibility:visible}
-.b a,.b button,.b label,.b input,.b .hit{pointer-events:auto}
+.b a,.b button,.b label,.b input,.b.on.hit{pointer-events:auto}
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .06em .18em;margin:-.06em -.06em -.18em}.w>span{display:inline-block;will-change:transform}
 .t0{font-size:min(9.2vw,18.4vh);line-height:.98;font-variation-settings:"opsz" 34}
 .t1{font-size:min(5.7vw,11.4vh)}
@@ -99,7 +99,7 @@ button,input{font:inherit;color:inherit}
 
 /* configurator */
 .drag{left:0;top:0;bottom:0;width:58vw;cursor:grab;touch-action:pan-y}.drag:active{cursor:grabbing}
-.cfg{right:var(--px);top:50%;transform:translateY(-50%);width:min(35vw,34rem);display:grid;gap:1.8vh;margin-top:2.4vh}.cfg h2{font-size:min(3.9vw,7.2vh)}
+.cfg{right:var(--px);top:50%;transform:translateY(-50%);width:min(35vw,34rem);display:grid;gap:1.8vh;margin-top:2.4vh}.cfg h2{font-size:min(3.9vw,7.2vh)}.cfg>.src{max-width:calc(100% - 9.5rem)}
 .cfg legend{font-size:.95rem;margin-bottom:.3rem;opacity:.75}
 .op{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}.op.t{grid-template-columns:repeat(3,1fr)}
 .op label{position:relative;display:block;cursor:pointer}.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -150,6 +150,17 @@ body.idle #ctl{opacity:0}
 /* arcul de alamă se rotește pe placa video, deci nu se oprește nici când pagina calculează */
 #load i{position:absolute;inset:-9%;border-radius:50%;border:2px solid transparent;border-top-color:#d98a52;will-change:transform,opacity;animation:roata 1.5s linear infinite,apare .6s 1.1s both}
 @keyframes trage{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes roata{to{transform:rotate(1turn)}}@keyframes apare{from{opacity:0}}
+
+/* ---------- cursor: punct exact sub mouse + inel care îl urmează ---------- */
+#punct,#inel{position:fixed;left:0;top:0;z-index:40;pointer-events:none;opacity:0;transition:opacity .35s;will-change:transform;--k:#e2bf78;--h:transparent}
+body.cc #punct,body.cc #inel{opacity:1}body.cc,body.cc *{cursor:none!important}body.cc .txt{cursor:text!important}
+body.cc.idle #punct,body.cc.idle #inel,body.cc #punct[data-t=text],body.cc #inel[data-t=text]{opacity:0}
+body[data-tone=l] #punct,body[data-tone=l] #inel{--k:#0b1f1a;--h:rgba(255,255,255,.75)}
+#punct::before{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1px var(--h);transition:background .5s,transform .3s}
+#inel::before{content:"";position:absolute;left:-17px;top:-17px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:1.25px solid var(--k);box-shadow:0 0 0 1px var(--h);opacity:.8;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .5s,opacity .3s}
+#inel svg{position:absolute;left:-28px;top:-14px;width:56px;height:28px;fill:none;stroke:var(--k);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scaleX(.6);transition:opacity .3s,transform .35s cubic-bezier(.2,.8,.2,1)}
+#inel[data-t=apas]::before{transform:scale(1.4);opacity:1}#inel[data-t=rot]::before{transform:scale(1.95)}#inel[data-t=rot] svg{opacity:1;transform:none}
+#inel.jos::before{transform:scale(.8)}#inel.jos[data-t=rot]::before{transform:scale(1.65)}
 
 /* ---------- laptop îngust ---------- */
 @media(max-width:900px){nav{display:none}}
